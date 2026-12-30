@@ -1,0 +1,53 @@
+[package]
+name = "synex-ui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Native liquid-glass UI library: custom wallpapers, layered refractive glass, spring motion."
+license = "MIT"
+repository = "https://github.com/NotRainYuu/SynexUi"
+publish = false
+
+[dependencies]
+wgpu = "31.0.1"
+winit = "0.30.13"
+cosmic-text = { version = "0.19", features = ["shape-run-cache"] }
+taffy = "0.17"
+bytemuck = { version = "1.25", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
+arboard = { version = "3.7", default-features = false }
+tiny-skia = "0.11"
+pollster = "1.0"
+log = "0.4"
+accesskit = "0.25.2"
+accesskit_winit = "0.34.3"
+unicode-segmentation = "1.14"
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "wayland"] }
+
+# Already part of the build through winit and rfd: local time, system settings and the tray.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Wdk_System_SystemServices", "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_System_SystemInformation",
+    "Win32_System_Time", "Win32_UI_HiDpi", "Win32_UI_Input_Ime", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
+# Already there through accesskit_winit: screen readers for what floats on the desktop.
+accesskit_windows = "0.35.3"
+# Already there through wgpu: the video decoders of the system.
+windows = { version = "0.62.2", features = [
+    "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common", "Win32_Media_MediaFoundation", "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader", "Win32_System_Variant",
+] }
+
+# Fast rebuilds of our own code, optimised dependencies (text shaping and PNG
+# encoding are painfully slow at opt-level 0).
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
